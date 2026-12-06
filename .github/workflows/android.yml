@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'AETHER_Signal_*_Source.zip'
+      - '.github/workflows/android.yml'
 
 permissions:
   contents: read
@@ -36,10 +37,10 @@ jobs:
         id: source
         shell: bash
         run: |
-          archive=$(git ls-files 'AETHER_Signal_*_Source.zip' | grep -E '^AETHER_Signal_[0-9]+(\.[0-9]+)+_Source\.zip$' | sort -V | tail -n 1)
-          test -n "$archive"
-          version=${archive#AETHER_Signal_}
-          version=${version%_Source.zip}
+          version=$(git ls-files 'AETHER_Signal_*_Source.zip' | grep -E '^AETHER_Signal_[0-9]+(\.[0-9]+)+_Source\.zip$' | sed -E 's/^AETHER_Signal_([0-9.]+)_Source\.zip$/\1/' | sort -V | tail -n 1)
+          test -n "$version"
+          archive="AETHER_Signal_${version}_Source.zip"
+          echo "Selected version: $version"
           sha256sum "$archive"
           unzip -tq "$archive"
           unzip -q "$archive" -d native
