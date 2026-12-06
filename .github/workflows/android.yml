@@ -1,0 +1,52 @@
+name: AETHER Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract source
+        run: |
+          echo 'c1d86bd2c42de9b0cf3b3e3a284040c557b6ff13c07fbec64e747a4d4fadb992  AETHER_Signal_0.4.1_Source.zip' | sha256sum -c -
+          unzip -q AETHER_Signal_0.4.1_Source.zip -d native
+
+      - name: Security tests
+        working-directory: native/tests
+        run: |
+          node test_shield.cjs
+          node test_relay.cjs
+          node test_integration.cjs
+
+      - name: Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Build APK
+        run: gradle -p native --no-daemon :app:assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AETHER-Signal-0.4.1-UNSIGNED
+          path: native/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
