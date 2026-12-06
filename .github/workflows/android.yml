@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'AETHER_Signal_0.4.5_Source.zip'
+      - 'AETHER_Signal_0.4.6_Source.zip'
 
 permissions:
   contents: read
@@ -34,8 +34,8 @@ jobs:
 
       - name: Extract source
         run: |
-          echo '8a44c211c48ac531f8e3dade8862c12717c325dfd1cb5242e51fad4c49702689  AETHER_Signal_0.4.5_Source.zip' | sha256sum -c -
-          unzip -q AETHER_Signal_0.4.5_Source.zip -d native
+          echo '437c40b30fbf31dd6a24f6d3bdea738a032bf6c17a3953114d857bcd355e1826  AETHER_Signal_0.4.6_Source.zip' | sha256sum -c -
+          unzip -q AETHER_Signal_0.4.6_Source.zip -d native
 
       - name: Functional tests
         working-directory: native/tests
@@ -51,7 +51,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AETHER-Signal-0.4.5-UNSIGNED
+          name: AETHER-Signal-0.4.6-UNSIGNED
           path: native/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           
