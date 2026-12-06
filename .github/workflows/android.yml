@@ -24,6 +24,8 @@ jobs:
           java-version: '17'
 
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -40,9 +42,6 @@ jobs:
           node test_shield.cjs
           node test_relay.cjs
           node test_integration.cjs
-
-      - name: Install Android packages
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
       - name: Build APK
         run: gradle -p native --no-daemon :app:assembleRelease
