@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'AETHER_Signal_0.4.4_Source.zip'
+      - 'AETHER_Signal_0.4.5_Source.zip'
 
 permissions:
   contents: read
@@ -18,20 +18,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
       - name: Extract source
         run: |
-          echo 'b383681260b1342386d0bf6850f12c641b8404877743fb79028d7f9df903739b  AETHER_Signal_0.4.4_Source.zip' | sha256sum -c -
-          unzip -q AETHER_Signal_0.4.4_Source.zip -d native
+          echo '8a44c211c48ac531f8e3dade8862c12717c325dfd1cb5242e51fad4c49702689  AETHER_Signal_0.4.5_Source.zip' | sha256sum -c -
+          unzip -q AETHER_Signal_0.4.5_Source.zip -d native
+
       - name: Functional tests
         working-directory: native/tests
         run: |
@@ -40,10 +45,13 @@ jobs:
           node test_integration.cjs
           node test_node.cjs
           node test_chat.cjs
+
       - name: Build APK
         run: gradle -p native --no-daemon :app:assembleRelease
+
       - uses: actions/upload-artifact@v4
         with:
-          name: AETHER-Signal-0.4.4-UNSIGNED
+          name: AETHER-Signal-0.4.5-UNSIGNED
           path: native/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
+          
