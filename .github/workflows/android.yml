@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'AETHER_Signal_0.4.7_Source.zip'
+      - 'AETHER_Signal_*_Source.zip'
 
 permissions:
   contents: read
@@ -18,34 +18,50 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Extract source
+
+      - name: Extract latest source
+        id: source
+        shell: bash
         run: |
-          echo 'f760b82e97c9e2bb05f9a3dd14c7cfa105a419c3c7da66c2c7323ecf567cc48d  AETHER_Signal_0.4.7_Source.zip' | sha256sum -c -
-          unzip -q AETHER_Signal_0.4.7_Source.zip -d native
+          archive=$(git ls-files 'AETHER_Signal_*_Source.zip' | grep -E '^AETHER_Signal_[0-9]+(\.[0-9]+)+_Source\.zip$' | sort -V | tail -n 1)
+          test -n "$archive"
+          version=${archive#AETHER_Signal_}
+          version=${version%_Source.zip}
+          sha256sum "$archive"
+          unzip -tq "$archive"
+          unzip -q "$archive" -d native
+          grep -Fq "versionName '$version'" native/app/build.gradle
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: Functional tests
         working-directory: native/tests
+        shell: bash
         run: |
-          node test_shield.cjs
-          node test_relay.cjs
-          node test_integration.cjs
-          node test_node.cjs
-          node test_chat.cjs
-          node test_echo.cjs
+          test -f test_stability.cjs
+          for test in test_*.cjs; do
+            echo "Running $test"
+            node "$test"
+          done
+
       - name: Build APK
         run: gradle -p native --no-daemon :app:assembleRelease
+
       - uses: actions/upload-artifact@v4
         with:
-          name: AETHER-Signal-0.4.7-UNSIGNED
+          name: AETHER-Signal-${{ steps.source.outputs.version }}-UNSIGNED
           path: native/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           
